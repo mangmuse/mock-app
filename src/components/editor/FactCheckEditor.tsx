@@ -25,12 +25,20 @@ interface FactCheckEditorProps {
   sentences?: Sentence[];
   disabled?: boolean;
   onSentenceClick?: (index: number) => void;
+  activeSentenceIndex?: number | null;
 }
 
 export const FactCheckEditor = forwardRef<
   FactCheckEditorHandle,
   FactCheckEditorProps
->(({ content, onContentChange, sentences, disabled, onSentenceClick }, ref) => {
+>(({
+  content,
+  onContentChange,
+  sentences,
+  disabled,
+  onSentenceClick,
+  activeSentenceIndex,
+}, ref) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -114,7 +122,7 @@ export const FactCheckEditor = forwardRef<
     }
   }, [disabled, editor]);
 
-  // Apply highlights based on sentences
+  // Apply highlights based on sentences and activeSentenceIndex
   const applyHighlights = useCallback(() => {
     if (!editor || !sentences || sentences.length === 0) {
       // Clear all marks if no sentences
@@ -134,7 +142,7 @@ export const FactCheckEditor = forwardRef<
     editor.commands.setTextSelection(0);
 
     // Apply verdict marks to each sentence
-    sentences.forEach((sentence) => {
+    sentences.forEach((sentence, index) => {
       const { startIndex, endIndex } = sentence;
 
       const from = startIndex + 1;
@@ -156,15 +164,16 @@ export const FactCheckEditor = forwardRef<
           }
         }
 
-        editor.chain().setTextSelection({ from, to }).setVerdict(verdict).run();
+        const isActive = activeSentenceIndex === index;
+        editor.chain().setTextSelection({ from, to }).setVerdict(verdict, isActive).run();
       }
     });
 
     // Reset selection to end
     editor.commands.setTextSelection(editor.state.doc.content.size);
-  }, [editor, sentences]);
+  }, [editor, sentences, activeSentenceIndex]);
 
-  // Apply highlights when sentences change
+  // Apply highlights when sentences or activeSentenceIndex change
   useEffect(() => {
     applyHighlights();
   }, [applyHighlights]);

@@ -250,6 +250,7 @@ export function HomePage() {
             isPreviewMode={isPreviewMode}
             sentences={result?.sentences}
             onSentenceClick={handleSentenceClick}
+            activeSentenceIndex={activeSentenceIndex}
           />
         </div>
 

@@ -17,6 +17,7 @@ interface EditorPanelProps {
   isPreviewMode?: boolean;
   sentences?: Sentence[];
   onSentenceClick?: (index: number) => void;
+  activeSentenceIndex?: number | null;
 }
 
 export const EditorPanel = forwardRef<FactCheckEditorHandle, EditorPanelProps>(
@@ -30,6 +31,7 @@ export const EditorPanel = forwardRef<FactCheckEditorHandle, EditorPanelProps>(
       isPreviewMode,
       sentences,
       onSentenceClick,
+      activeSentenceIndex,
     },
     ref
   ) => {
@@ -88,6 +90,7 @@ export const EditorPanel = forwardRef<FactCheckEditorHandle, EditorPanelProps>(
             sentences={sentences}
             disabled={isPreviewMode}
             onSentenceClick={onSentenceClick}
+            activeSentenceIndex={activeSentenceIndex}
           />
         </Card>
       </div>

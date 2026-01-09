@@ -1,11 +1,12 @@
 import { Mark, mergeAttributes } from '@tiptap/core';
 
 export type VerdictType = 'true' | 'false' | 'opinion' | 'applied' | 'ignored';
+export type ActiveStyle = 'shadow' | 'border-pulse' | 'scale' | 'glow';
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     verdictMark: {
-      setVerdict: (verdict: VerdictType) => ReturnType;
+      setVerdict: (verdict: VerdictType, isActive?: boolean) => ReturnType;
       unsetVerdict: () => ReturnType;
     };
   }
@@ -34,6 +35,18 @@ export const VerdictMark = Mark.create({
           };
         },
       },
+      isActive: {
+        default: false,
+        parseHTML: (element) => element.getAttribute('data-active') === 'true',
+        renderHTML: (attributes) => {
+          if (!attributes.isActive) {
+            return {};
+          }
+          return {
+            'data-active': 'true',
+          };
+        },
+      },
     };
   },
 
@@ -47,7 +60,8 @@ export const VerdictMark = Mark.create({
 
   renderHTML({ HTMLAttributes }) {
     const verdict = HTMLAttributes['data-verdict'] as VerdictType;
-    const className = getVerdictClassName(verdict);
+    const isActive = HTMLAttributes['data-active'] === 'true';
+    const className = getVerdictClassName(verdict, isActive);
 
     return [
       'span',
@@ -61,9 +75,9 @@ export const VerdictMark = Mark.create({
   addCommands() {
     return {
       setVerdict:
-        (verdict: VerdictType) =>
+        (verdict: VerdictType, isActive: boolean = false) =>
         ({ commands }) => {
-          return commands.setMark(this.name, { verdict });
+          return commands.setMark(this.name, { verdict, isActive });
         },
       unsetVerdict:
         () =>
@@ -74,7 +88,15 @@ export const VerdictMark = Mark.create({
   },
 });
 
-function getVerdictClassName(verdict: VerdictType): string {
+function getVerdictClassName(verdict: VerdictType, isActive: boolean): string {
+  const baseClass = getBaseVerdictClass(verdict);
+  if (!isActive) return baseClass;
+
+  // Default to shadow style, will be updated by useEffect in FactCheckEditor
+  return `${baseClass} verdict-active verdict-active-shadow`;
+}
+
+function getBaseVerdictClass(verdict: VerdictType): string {
   switch (verdict) {
     case 'true':
       return 'verdict-true';
